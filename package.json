@@ -1,1 +1,5 @@
-{"name":"horarios_be","version":"1.0.0","private":true}
+{
+  "name": "horarios_be",
+  "version": "1.0.0",
+  "private": true
+}
