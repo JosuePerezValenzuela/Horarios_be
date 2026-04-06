@@ -1,0 +1,55 @@
+# =============================================================================
+# .gitattributes - Configuración de line endings para WSL2
+# =============================================================================
+# Este archivo asegura que los archivos se guarden con LF (Unix) en lugar de
+# CRLF (Windows), evitando problemas de ejecución en contenedores Linux.
+# 
+# Configuración global recomendada:
+#   git config --global core.autocrlf input
+#   git config --global core.eol lf
+
+# -----------------------------------------------------------------------------
+# Normalización de Line Endings
+# -----------------------------------------------------------------------------
+# Convertir todos los archivos a LF al guardar
+* text=auto
+
+# Archivos que SIEMPRE deben tener LF
+*.sh         text eol=lf
+*.bash       text eol=lf
+*.zsh        text eol=lf
+*.sh脚本     text eol=lf
+*.js         text eol=lf
+*.ts         text eol=lf
+*.json       text eol=lf
+*.yml        text eol=lf
+*.yaml       text eol=lf
+*.dockerfile text eol=lf
+Dockerfile*  text eol=lf
+*.md         text eol=lf
+*.html       text eol=lf
+*.css        text eol=lf
+*.scss       text eol=lf
+*.vue        text eol=lf
+*.jsx        text eol=lf
+*.tsx        text eol=lf
+
+# Archivos binarios (no modificar)
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.pdf  binary
+*.zip  binary
+*.exe  binary
+*.so   binary
+
+# -----------------------------------------------------------------------------
+# Diff Configuration
+# -----------------------------------------------------------------------------
+# Mejorar diffs para archivos JS/TS
+*.js  diff=javascript
+*.ts  diff=typescript
+*.jsx diff=javascript
+*.tsx diff=typescript
