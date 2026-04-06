@@ -19,7 +19,67 @@ WORKDIR /app
 RUN useradd -m -s /bin/bash node || true
 
 # =============================================================================
-# Stage 2: DEV - Imagen de desarrollo 
+# Stage 2: DEPS - Dependencias de producción
+# =============================================================================
+FROM base AS deps
+
+# Copiar solo archivos necesarios para instalar deps
+COPY package.json pnpm-lock.yaml ./
+
+# Instalar solo dependencias de producción
+RUN pnpm install --frozen-lockfile --prod
+
+# =============================================================================
+# Stage 3: BUILD - Compilación TypeScript
+# =============================================================================
+FROM deps AS build
+
+# Copiar todo el código fuente
+COPY . .
+
+# Instalar todas las dependencias (incluye dev para compilar)
+RUN pnpm install --frozen-lockfile
+
+# Compilar TypeScript
+RUN npx nest build
+
+# =============================================================================
+# Stage 4: PROD - Imagen de producción optimizada (Alpine)
+# =============================================================================
+FROM node:22-alpine AS prod
+
+# Instalar dependencias necesarias en Alpine y habilitar pnpm
+RUN apk add --no-cache \
+    nodejs \
+    && corepack enable
+
+# Crear usuario no-root
+RUN addgroup -g 1000 node || true \
+    && adduser -D -u 1000 -G node node || true
+
+WORKDIR /app
+
+# Copiar node_modules de producción y código compilado
+COPY --from=deps /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/package.json ./
+COPY --from=build /app/healthcheck.js ./
+
+# Cambiar a usuario no-root
+USER node
+
+# Exponer puerto de la aplicación
+EXPOSE 3000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD node /app/healthcheck.js
+
+# Comando de inicio
+CMD ["node", "dist/main.js"]
+
+# =============================================================================
+# Stage 5: DEV - Imagen de desarrollo (slim)
 # =============================================================================
 FROM base AS dev
 
@@ -37,9 +97,6 @@ COPY . .
 
 # Exponer puertos: app (3000) y debug (9229)
 EXPOSE 3000 9229
-
-# Configuración especial para debugging remoto
-ENV NODE_OPTIONS="--inspect=0.0.0.0:9229"
 
 # Health check para desarrollo
 HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \

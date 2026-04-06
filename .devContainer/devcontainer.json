@@ -55,6 +55,5 @@
       "visibility": "private"
     }
   },
-  "postCreateCommand": "echo 'y' | corepack enable && pnpm install",
   "remoteUser": "node"
 }
