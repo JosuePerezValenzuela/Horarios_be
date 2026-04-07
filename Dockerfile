@@ -1,7 +1,7 @@
 # =============================================================================
 # Stage 1: BASE - Imagen base con runtime y pnpm
 # =============================================================================
-FROM node:22-slim AS base
+FROM node:22.14.0-slim AS base
 
 # Instalar dependencias necesarias para Dev Containers
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -9,8 +9,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     && rm -rf /var/lib/apt/lists/*
 
-# Habilitar corepack para usar pnpm sin instalación global
-RUN corepack enable
+# Instalar pnpm versión exacta por npm
+RUN npm install -g pnpm@10.33.0
 
 # Establecer directorio de trabajo
 WORKDIR /app
@@ -46,12 +46,13 @@ RUN npx nest build
 # =============================================================================
 # Stage 4: PROD - Imagen de producción optimizada (Alpine)
 # =============================================================================
-FROM node:22-alpine AS prod
+FROM node:22.14.0-alpine AS prod
 
 # Instalar dependencias necesarias en Alpine y habilitar pnpm
 RUN apk add --no-cache \
     nodejs \
-    && corepack enable
+    npm \
+    && npm install -g pnpm@10.33.0
 
 # Crear usuario no-root
 RUN addgroup -g 1000 node || true \
