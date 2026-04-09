@@ -112,7 +112,7 @@ Para más información, ver `.atl/skill-registry.md`.
 
 ---
 
-## 🎯 Reglas de Código
+## Reglas de Código
 
 ### Arquitectura: Hexagonal Modular
 
@@ -149,15 +149,9 @@ src/
 
 ---
 
-### 🧪 TDD (Test-Driven Development)
+### TDD
 
 El proyecto usa **TDD** con Jest y NestJS Testing:
-
-**Flujo TDD**:
-
-1. **Red** - Escribir un test que falle
-2. **Green** - Implementar lo mínimo para que pase
-3. **Refactor** - Mejorar el código manteniendo los tests pasando
 
 **Archivos de test**:
 
@@ -166,11 +160,9 @@ El proyecto usa **TDD** con Jest y NestJS Testing:
 
 **Comandos**:
 
-```bash
-pnpm test           # Ejecutar tests
-pnpm test:watch    # Modo watch
-pnpm test:cov      # Coverage
-```
+pnpm test # Ejecutar tests
+pnpm test:watch # Modo watch
+pnpm test:cov # Coverage
 
 **Convenciones**:
 
