@@ -114,6 +114,71 @@ Para más información, ver `.atl/skill-registry.md`.
 
 ## 🎯 Reglas de Código
 
+### Arquitectura: Hexagonal Modular
+
+El proyecto sigue **Arquitectura Hexagonal** con organización modular:
+
+```
+src/
+├── modules/           # Cada dominio (user, schedule, etc.)
+│   ├── application/   # Casos de uso, DTOs, ports
+│   ├── domain/       # Entidades, value objects, interfaces
+│   └── infrastructure# Implementaciones (controllers, repositories)
+├── shared/           # Código compartido (guards, decorators, utils)
+└── config/           # Configuración global
+```
+
+**Principios**:
+
+- Cada módulo es independiente y autocontenido
+- Depende de abstracciones (interfaces), no de implementaciones
+- Los controllers NO contienen lógica de negocio
+- Los repositories implementan interfaces definidas en domain
+
+---
+
+### Patrones de Diseño
+
+| Patrón                         | Uso                                                  |
+| ------------------------------ | ---------------------------------------------------- |
+| **Dependency Injection**       | NestJS usa inyección por constructor automáticamente |
+| **Repository Pattern**         | Abstracción de la base de datos                      |
+| **DTO (Data Transfer Object)** | Validación y transformación de datos                 |
+| **Value Objects**              | Objetos inmutables con validación                    |
+| **Service Layer**              | Lógica de negocio en services                        |
+
+---
+
+### 🧪 TDD (Test-Driven Development)
+
+El proyecto usa **TDD** con Jest y NestJS Testing:
+
+**Flujo TDD**:
+
+1. **Red** - Escribir un test que falle
+2. **Green** - Implementar lo mínimo para que pase
+3. **Refactor** - Mejorar el código manteniendo los tests pasando
+
+**Archivos de test**:
+
+- Unit tests: `*.spec.ts` junto al archivo que testean
+- E2E tests: en `test/`
+
+**Comandos**:
+
+```bash
+pnpm test           # Ejecutar tests
+pnpm test:watch    # Modo watch
+pnpm test:cov      # Coverage
+```
+
+**Convenciones**:
+
+- Tests primero (red-green-refactor)
+- Nombre del test describe el comportamiento esperado
+- Un test verifica una cosa
+- Evitar mocks excesivos - preferir integración con repositorios reales en memoria
+
 ### ESLint Rules Activas
 
 - `@typescript-eslint/no-floating-promises` → **error**
