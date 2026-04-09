@@ -1,0 +1,133 @@
+# AGENTS.md - Guía para agentes en horarios_be
+
+## ⚠️ IMPORTANTE: Ejecutar comandos en Docker
+
+Todos los comandos deben ejecutarse dentro del contenedor Docker. NO ejecutar directamente en la máquina local.
+
+```bash
+# Estructura: docker compose exec [servicio] [comando]
+Ej: docker compose exec app-dev pnpm install
+```
+
+**Servicio**: `app-dev` (desarrollo con hot-reload)
+
+---
+
+## 🛠️ Stack Tecnológico
+
+| Categoría       | Tecnología       | Versión |
+| --------------- | ---------------- | ------- |
+| Runtime         | Node.js          | 22.x    |
+| Package Manager | pnpm             | 10.x    |
+| Framework       | NestJS           | 11.x    |
+| Lenguaje        | TypeScript       | 5.x     |
+| Base de Datos   | PostgreSQL       | 16      |
+| Contenedores    | Docker + Compose | latest  |
+
+---
+
+## 📋 Configuración del Proyecto
+
+### Archivos de Configuración
+
+| Archivo                  | Propósito                                                  |
+| ------------------------ | ---------------------------------------------------------- |
+| `.prettierrc`            | Formateo de código (quotes, trailing commas, line endings) |
+| `eslint.config.mjs`      | Linting + reglas de TypeScript/NestJS                      |
+| `tsconfig.json`          | Compilación TypeScript (strict mode, path aliases `@/*`)   |
+| `.editorconfig`          | Consistencia entre editores                                |
+| `lint-staged.config.mjs` | Linting solo en archivos staged                            |
+| `.husky/pre-commit`      | Hook de Git que corre tests + lint-staged                  |
+
+### Path Aliases
+
+El proyecto usa `@/*` para imports limpios:
+
+```typescript
+// ✅ Correcto
+import { UserService } from '@/user/user.service';
+
+// ❌ Evitar
+import { UserService } from '../../user/user.service';
+```
+
+### Algunos Scripts Disponibles
+
+```bash
+pnpm build          # Compilar TypeScript
+pnpm format         # Formatear con Prettier
+pnpm start          # Iniciar NestJS
+pnpm start:dev      # Desarrollo con hot-reload
+pnpm test           # Ejecutar tests
+pnpm test:cov       # Coverage
+pnpm run lint       # ESLint con fix
+```
+
+---
+
+## 🔧 hooks de Git (Husky)
+
+### Flujo de un commit
+
+git commit, Husky (pre-commit), pnpm test, pnpm lint-staged y Commit confirmado
+
+---
+
+## 📝 Conventional Commits
+
+El proyecto usa Conventional Commits con este formato:
+
+```
+<tipo>(<alcance>): <descripción>
+```
+
+### Tipos permitidos
+
+| Tipo       | Descripción                                 |
+| ---------- | ------------------------------------------- |
+| `feat`     | Nueva funcionalidad                         |
+| `fix`      | Corrección de bug                           |
+| `chore`    | Tareas de mantenimiento (deps, config)      |
+| `docs`     | Solo documentación                          |
+| `refactor` | Refactorización sin cambio de funcionalidad |
+| `test`     | Agregar o corregir tests                    |
+| `style`    | Cambios de formato (no lógica)              |
+| `perf`     | Mejora de rendimiento                       |
+| `ci`       | Cambios en CI/CD                            |
+
+---
+
+## 🔗 Skills del Proyecto
+
+El proyecto usa un sistema de skills configurado en `.atl/skill-registry.md`.
+
+**Skills disponibles**:
+
+- `issue-creation` - Creación de issues con templates
+- `branch-pr` - Flujo de PRs vinculados a issues
+- `judgment-day` - Revisión adversarial
+- `skill-registry` - Actualizar registry de skills
+
+Para más información, ver `.atl/skill-registry.md`.
+
+---
+
+## 🎯 Reglas de Código
+
+### ESLint Rules Activas
+
+- `@typescript-eslint/no-floating-promises` → **error**
+- `@typescript-eslint/no-unused-vars` → **error** (excepto `_`)
+- `prefer-const` → **error**
+- `no-var` → **error**
+- `no-console` → **warn** (usar logger de NestJS)
+- `no-debugger` → **error**
+
+### TypeScript Strict
+
+El proyecto usa `strict: true`. Se espera código type-safe.
+
+---
+
+_Última actualización: 2026-04-09_
+_Proyecto: horarios_be (NestJS + PostgreSQL)_

@@ -1,0 +1,55 @@
+# =============================================================================
+# EditorConfig - Configuración del editor para consistencia entre editores
+# https://editorconfig.org
+# =============================================================================
+
+root = true
+
+# -----------------------------------------------------------------------------
+# Archivos generales
+# -----------------------------------------------------------------------------
+[*]
+# Codificación
+charset = utf-8
+
+# Final de línea - LF para Unix/Linux/Mac (compatible con Docker/Linux)
+end_of_line = lf
+
+# Insertar línea final
+insert_final_newline = true
+
+# Eliminar espacios finales
+trim_trailing_whitespace = true
+
+# Tamaño de indentación
+indent_style = space
+indent_size = 2
+
+# -----------------------------------------------------------------------------
+# Archivos específicos
+# -----------------------------------------------------------------------------
+
+# Archivos Markdown - allow longer lines
+[*.md]
+trim_trailing_whitespace = false
+max_line_length = off
+
+# Archivos YAML
+[*.{yml,yaml}]
+indent_size = 2
+
+# Archivos JSON
+[*.json]
+indent_size = 2
+
+# Archivos JavaScript/TypeScript
+[*.{js,ts}]
+indent_size = 2
+
+# Archivos de configuración de Docker
+[Dockerfile]
+indent_size = 4
+
+# Archivos de documentación
+[{*.txt,*.text}]
+max_line_length = off
