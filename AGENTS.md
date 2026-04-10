@@ -8,7 +8,7 @@ Todos los comandos deben ejecutarse dentro del contenedor Docker. NO ejecutar di
 
 ```bash
 # Estructura: docker compose exec [servicio] [comando]
-Ej: docker compose exec app-dev pnpm install
+Ej: docker compose exec --user node app-dev pnpm install
 ```
 
 **Servicio**: `app-dev` (desarrollo con hot-reload)
@@ -125,12 +125,18 @@ El proyecto sigue **Arquitectura Hexagonal** con organización modular:
 ```
 src/
 ├── modules/           # Cada dominio (user, schedule, etc.)
-│   ├── application/   # Casos de uso, DTOs, ports
-│   ├── domain/       # Entidades, value objects, interfaces
-│   └── infrastructure# Implementaciones (controllers, repositories)
-├── shared/           # Código compartido (guards, decorators, utils)
-└── config/           # Configuración global
+│   ├── application/   # Casos de uso, DTOs (orquestación)
+│   ├── domain/        # Entidades, value objects, interfaces (contratos), servicios
+│   └── infrastructure# Controllers, repositories (implementaciones)
+├── shared/           # Código compartido (guards, decorators, filters)
+└── config/          # Configuración global
 ```
+
+**Principios**:
+
+- **Domain** es el núcleo - no depende de nadie. Contiene entidades, interfaces (contratos) y servicios con lógica de negocio pura
+- **Application** orquesta los casos de uso y tiene los DTOs
+- **Infrastructure** implementa los contratos (repositories) y contiene los adaptadores de entrada (controllers)
 
 **Principios**:
 
@@ -155,7 +161,7 @@ src/
 
 ### TDD
 
-El proyecto usa **TDD** con Jest y NestJS Testing:
+El proyecto usa **TDD** con Jest y NestJS Testing y todo agente y subagente debe seguir TDD:
 
 **Archivos de test**:
 
