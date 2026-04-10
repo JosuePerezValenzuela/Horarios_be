@@ -1,0 +1,16 @@
+import { AcademicPeriod } from '@/modules/academic-period/domain/entities/academic-period.entity';
+
+export interface IAcademicPeriodRepositoryInterface {
+  findById(id: number): Promise<AcademicPeriod | null>;
+  findByFacultyAndDateRange(
+    facultyId: number,
+    startDate: Date,
+    endDate: Date,
+  ): Promise<AcademicPeriod[]>;
+  findByFacultyYearTerm(
+    facultyId: number,
+    academicYear: number,
+    termNumber: number,
+  ): Promise<AcademicPeriod | null>;
+  create(data: Partial<AcademicPeriod>): Promise<AcademicPeriod>;
+}
