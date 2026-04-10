@@ -1,5 +1,5 @@
 import { Injectable, BadRequestException, ConflictException } from '@nestjs/common';
-import type { IAcademicPeriodRepositoryInterface } from '@/modules/academic-period/domain/interfaces/academic-period.repository.interface';
+import { DataSource, Repository } from 'typeorm';
 import { AcademicPeriod } from '@/modules/academic-period/domain/entities/academic-period.entity';
 
 export interface CreateAcademicPeriodDtoInterface {
@@ -13,10 +13,13 @@ export interface CreateAcademicPeriodDtoInterface {
 
 @Injectable()
 export class AcademicPeriodService {
-  constructor(private readonly academicPeriodRepository: IAcademicPeriodRepositoryInterface) {}
+  private readonly repository: Repository<AcademicPeriod>;
+
+  constructor(private readonly dataSource: DataSource) {
+    this.repository = this.dataSource.getRepository(AcademicPeriod);
+  }
 
   async create(dto: CreateAcademicPeriodDtoInterface): Promise<AcademicPeriod> {
-    // 1. Validar start_date < end_date
     const startDate = new Date(dto.start_date);
     const endDate = new Date(dto.end_date);
 
@@ -24,12 +27,13 @@ export class AcademicPeriodService {
       throw new BadRequestException('end_date must be greater than start_date');
     }
 
-    // 2. Validar combinación única (faculty_id, academic_year, term_number)
-    const existing = await this.academicPeriodRepository.findByFacultyYearTerm(
-      dto.faculty_id,
-      dto.academic_year,
-      dto.term_number,
-    );
+    const existing = await this.repository.findOne({
+      where: {
+        facultyId: dto.faculty_id,
+        academicYear: dto.academic_year,
+        termNumber: dto.term_number,
+      },
+    });
 
     if (existing) {
       throw new ConflictException(
@@ -37,12 +41,12 @@ export class AcademicPeriodService {
       );
     }
 
-    // 3. Validar solapamiento de fechas
-    const overlapping = await this.academicPeriodRepository.findByFacultyAndDateRange(
-      dto.faculty_id,
-      startDate,
-      endDate,
-    );
+    const overlapping = await this.repository
+      .createQueryBuilder('ap')
+      .where('ap.facultyId = :facultyId', { facultyId: dto.faculty_id })
+      .andWhere('ap.startDate <= :endDate', { endDate })
+      .andWhere('ap.endDate >= :startDate', { startDate })
+      .getMany();
 
     if (overlapping.length > 0) {
       throw new ConflictException(
@@ -50,8 +54,7 @@ export class AcademicPeriodService {
       );
     }
 
-    // 4. Crear período
-    return this.academicPeriodRepository.create({
+    const period = this.repository.create({
       startDate,
       endDate,
       facultyId: dto.faculty_id,
@@ -59,5 +62,7 @@ export class AcademicPeriodService {
       termNumber: dto.term_number,
       periodTypeId: dto.period_type_id,
     });
+
+    return this.repository.save(period);
   }
 }

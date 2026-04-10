@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AcademicPeriodModule } from './modules/academic-period/infrastructure/module/academic-period.module';
+import { HealthController } from './shared/health.controller';
 
 @Module({
   imports: [
@@ -20,7 +21,7 @@ import { AcademicPeriodModule } from './modules/academic-period/infrastructure/m
     }),
     AcademicPeriodModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, HealthController],
   providers: [AppService],
 })
 export class AppModule {}

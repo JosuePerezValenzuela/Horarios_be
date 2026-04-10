@@ -10,7 +10,7 @@ import { PeriodType } from '@/modules/academic-period/domain/entities/period-typ
 @Module({
   imports: [TypeOrmModule.forFeature([AcademicPeriod, PeriodType])],
   controllers: [AcademicPeriodController],
-  providers: [AcademicPeriodRepository, AcademicPeriodService, CreateAcademicPeriodUseCase],
+  providers: [AcademicPeriodService, AcademicPeriodRepository, CreateAcademicPeriodUseCase],
   exports: [AcademicPeriodService, AcademicPeriodRepository],
 })
 export class AcademicPeriodModule {}
