@@ -6,6 +6,9 @@ build/
 tmp/
 *.tsbuildinfo
 
+# ESLint
+.eslintcache
+
 # Testing
 coverage/
 .nyc_output/

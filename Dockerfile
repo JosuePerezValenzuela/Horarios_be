@@ -84,11 +84,7 @@ CMD ["node", "dist/main.js"]
 # =============================================================================
 FROM base AS dev
 
-# Cambiar a usuario node ANTES de copiar archivos
-# IMPORTANTE: Los archivos copiados serán de node, no de root
-USER node
-
-# Crear directorio para vscode-server
+# Crear directorio para vscode-server (requiere root)
 RUN mkdir -p /vscode
 
 # Copiar package.json
@@ -99,6 +95,13 @@ RUN pnpm install || true
 
 # Copiar código fuente si existe
 COPY . .
+
+# Cambiar propietario de TODOS los archivos a node
+# IMPORTANTE: Esto asegura que archivos del COPY sean de node
+RUN chown -R node:node /app
+
+# Cambiar a usuario node
+USER node
 
 # Exponer puertos: app (3000) y debug (9229)
 EXPOSE 3000 9229
