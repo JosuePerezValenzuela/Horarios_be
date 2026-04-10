@@ -2,13 +2,13 @@
 
 /**
  * Healthcheck Script for Container
- * 
+ *
  * Este script verifica que la aplicación NestJS esté funcionando correctamente.
  * Usado por Docker HEALTHCHECK y Docker Compose healthcheck.
- * 
+ *
  * Uso:
  *   node healthcheck.js
- * 
+ *
  * Exit codes:
  *   0 = Healthy
  *   1 = Unhealthy
@@ -27,15 +27,15 @@ function checkHealth() {
       {
         hostname: HOST,
         port: PORT,
-        path: '/health',
+        path: '/api/v1/health',
         method: 'GET',
-        timeout: TIMEOUT
+        timeout: TIMEOUT,
       },
-      (res) => {
+      res => {
         // Aceptar cualquier código 2xx como healthy
         if (res.statusCode >= 200 && res.statusCode < 300) {
           let body = '';
-          res.on('data', chunk => body += chunk);
+          res.on('data', chunk => (body += chunk));
           res.on('end', () => {
             try {
               const health = JSON.parse(body);
@@ -48,13 +48,15 @@ function checkHealth() {
             }
           });
         } else {
-          console.error(`[${new Date().toISOString()}] Health check failed: HTTP ${res.statusCode}`);
+          console.error(
+            `[${new Date().toISOString()}] Health check failed: HTTP ${res.statusCode}`,
+          );
           reject(new Error(`HTTP ${res.statusCode}`));
         }
-      }
+      },
     );
 
-    req.on('error', (err) => {
+    req.on('error', err => {
       console.error(`[${new Date().toISOString()}] Health check error:`, err.message);
       reject(err);
     });
@@ -77,36 +79,42 @@ async function main() {
   } catch (error) {
     // Intentar fallback al endpoint raíz
     console.log(`[${new Date().toISOString()}] Trying fallback to root endpoint...`);
-    
+
     try {
       await new Promise((resolve, reject) => {
         const req = http.request(
           {
             hostname: HOST,
             port: PORT,
-            path: '/',
-            method: 'GET',
-            timeout: TIMEOUT
-          },
-          (res) => {
-            // Si hay respuesta, considerar healthy
-            console.log(`[${new Date().toISOString()}] Fallback health check passed: HTTP ${res.statusCode}`);
+path: '/api/v1/health',
+        method: 'GET',
+        timeout: TIMEOUT
+      },
+      (res) => {
+        // Aceptar cualquier código 2xx como healthy (incluye 404 si existe el route)
+        if (res.statusCode >= 200 && res.statusCode < 400) {
+            console.log(
+              `[${new Date().toISOString()}] Fallback health check passed: HTTP ${res.statusCode}`,
+            );
             resolve(true);
-          }
+          },
         );
-        
+
         req.on('error', reject);
         req.on('timeout', () => {
           req.destroy();
           reject(new Error('Request timeout'));
         });
-        
+
         req.end();
       });
-      
+
       process.exit(0); // Healthy (fallback)
     } catch (fallbackError) {
-      console.error(`[${new Date().toISOString()}] Health check failed completely:`, fallbackError.message);
+      console.error(
+        `[${new Date().toISOString()}] Health check failed completely:`,
+        fallbackError.message,
+      );
       process.exit(1); // Unhealthy
     }
   }
