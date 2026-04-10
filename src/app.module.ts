@@ -13,6 +13,7 @@ import { AcademicPeriodModule } from './modules/academic-period/infrastructure/m
       username: process.env.POSTGRES_USER || 'horarios',
       password: process.env.POSTGRES_PASSWORD || 'changeme',
       database: process.env.POSTGRES_DB || 'horarios_be',
+      schema: 'horarios',
       autoLoadEntities: true,
       synchronize: process.env.NODE_ENV === 'development',
       logging: process.env.NODE_ENV === 'development',

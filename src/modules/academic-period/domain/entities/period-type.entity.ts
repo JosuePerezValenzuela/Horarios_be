@@ -9,7 +9,6 @@ export class PeriodType {
     name: 'description',
     type: 'varchar',
     length: 255,
-    unique: true,
   })
   description!: string;
 }
