@@ -4,12 +4,16 @@
 
 Todos los comandos deben ejecutarse dentro del contenedor Docker. NO ejecutar directamente en la máquina local.
 
+**Usuario**: El contenedor usa `node` (uid 1000), NO root. Los archivos deben ser de propiedad `node:node`.
+
 ```bash
 # Estructura: docker compose exec [servicio] [comando]
 Ej: docker compose exec app-dev pnpm install
 ```
 
 **Servicio**: `app-dev` (desarrollo con hot-reload)
+
+**Regla**: TODO agente y subagente debe ejecutar comandos dentro del contenedor Docker, usando el usuario `node`.
 
 ---
 

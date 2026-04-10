@@ -84,6 +84,10 @@ CMD ["node", "dist/main.js"]
 # =============================================================================
 FROM base AS dev
 
+# Cambiar a usuario node ANTES de copiar archivos
+# IMPORTANTE: Los archivos copiados serán de node, no de root
+USER node
+
 # Crear directorio para vscode-server
 RUN mkdir -p /vscode
 
