@@ -5,8 +5,8 @@ import { DataSourceOptions } from 'typeorm';
  * - NestJS (TypeOrmModule)
  * - CLI (migrations, seeders)
  */
-export const databaseConfig = {
-  type: 'postgres' as const,
+export const databaseConfig: DataSourceOptions = {
+  type: 'postgres',
   host: process.env.POSTGRES_HOST || 'db',
   port: parseInt(process.env.POSTGRES_PORT || '5432', 10),
   username: process.env.POSTGRES_USER || 'horarios',
@@ -15,8 +15,7 @@ export const databaseConfig = {
   schema: 'horarios',
   synchronize: false,
   logging: process.env.NODE_ENV === 'development',
-  entities: ['src/**/*/*.entity.ts'],
-  migrations: ['src/database/migrations/*.ts'],
+  // entities se cargan automáticamente via autoLoadEntities en AppModule
   migrationsTableName: 'migrations',
   // Pool configuration
   extra: {
@@ -24,4 +23,4 @@ export const databaseConfig = {
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 2000,
   },
-} satisfies DataSourceOptions;
+};
