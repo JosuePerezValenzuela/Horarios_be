@@ -11,7 +11,7 @@ async function bootstrap() {
 
   const apiPrefix = process.env.API_PREFIX || 'api';
   app.setGlobalPrefix(`${apiPrefix}/v1`, {
-    exclude: ['/health', '/favicon.ico'],
+    exclude: ['/health'],
   });
 
   // Swagger solo en desarrollo
