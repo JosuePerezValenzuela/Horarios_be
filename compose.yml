@@ -15,34 +15,34 @@ services:
     image: postgres:16-alpine
     container_name: horarios_be-db
     restart: unless-stopped
-    
+
     # Variables de entorno para PostgreSQL
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-horarios}
       POSTGRES_DB: ${POSTGRES_DB:-horarios_be}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
-    
+
     # Puerto expuesto para conexiones externas
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
-    
+      - '${POSTGRES_PORT:-5433}:5432'
+
     # Volúmenes: datos persistidos y scripts de inicialización
     volumes:
       - postgres_data:/var/lib/postgresql/data
       # - ./init-scripts:/docker-entrypoint-initdb.d  # Descomentar si hay scripts
-    
+
     # Health check: verificar que PostgreSQL está listo
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-horarios} -d ${POSTGRES_DB:-horarios_be}"]
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-horarios} -d ${POSTGRES_DB:-horarios_be}']
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 10s
-    
+
     # Redes
     networks:
       - app-network
-    
+
     # Recursos (opcional - limitar en producción)
     deploy:
       resources:
@@ -59,14 +59,14 @@ services:
       target: dev
     container_name: horarios_be-app-dev
     restart: unless-stopped
-    
+
     # Sin perfil - se levanta siempre (necesario para DevContainer)
-    
+
     # Dependencias: esperar a que db esté ready (no healthy para evitar attente)
     depends_on:
       db:
         condition: service_started
-    
+
     # Variables de entorno
     environment:
       NODE_ENV: ${NODE_ENV:-development}
@@ -76,33 +76,33 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-horarios_be}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
       DEBUG_PORT: ${DEBUG_PORT:-9229}
-    
+
     # Puertos expuestos: app (3000) y debug (9229)
     ports:
-      - "${APP_PORT:-3000}:3000"
-      - "${DEBUG_PORT:-9229}:9229"
-    
+      - '${APP_PORT:-3000}:3000'
+      - '${DEBUG_PORT:-9229}:9229'
+
     # Volúmenes montados para desarrollo
     # WSL2 optimization: flags cached y delegated para mejor performance
     volumes:
       # Código fuente con hot-reload
       - .:/app:delegated
-    
+
     # Health check para la aplicación
     healthcheck:
-      test: ["CMD", "node", "/app/healthcheck.js"]
+      test: ['CMD', 'node', '/app/healthcheck.js']
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 20s
-    
+
     # Redes
     networks:
       - app-network
-    
+
     # Usuario (ya viene desde el Dockerfile)
     # user: "1000:1000"  # Descomentar si hay problemas de permisos
-    
+
     # Stdin abierto para debugging interactivo
     stdin_open: true
     tty: true
@@ -117,16 +117,16 @@ services:
       target: prod
     container_name: horarios_be-app-prod
     restart: unless-stopped
-    
+
     # Perfil de producción
     profiles:
       - prod
-    
+
     # Dependencias: esperar a que db esté healthy
     depends_on:
       db:
         condition: service_healthy
-    
+
     # Variables de entorno
     environment:
       NODE_ENV: production
@@ -135,24 +135,24 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-horarios}
       POSTGRES_DB: ${POSTGRES_DB:-horarios_be}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
-    
+
     # Solo puerto de aplicación en producción
     ports:
-      - "${APP_PORT:-3000}:3000"
-    
+      - '${APP_PORT:-3000}:3000'
+
     # Sin volúmenes - todo incluido en la imagen
     # Solo montamos healthcheck si es necesario externo
     volumes:
       - ./healthcheck.js:/app/healthcheck.js:ro
-    
+
     # Health check
     healthcheck:
-      test: ["CMD", "node", "/app/healthcheck.js"]
+      test: ['CMD', 'node', '/app/healthcheck.js']
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 10s
-    
+
     # Redes
     networks:
       - app-network
