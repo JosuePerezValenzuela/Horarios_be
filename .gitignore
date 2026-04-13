@@ -50,4 +50,8 @@ tmp/
 # NestJS specific
 .compile/
 
+# Build outputs - except favicon (needed by browsers)
+public/*
+!public/favicon.ico
+
 .atl/
