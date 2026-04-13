@@ -1,12 +1,17 @@
 import { Controller, Get } from '@nestjs/common';
 
-@Controller('health')
+@Controller()
 export class HealthController {
-  @Get()
+  @Get('health')
   check() {
     return {
       status: 'ok',
       timestamp: new Date().toISOString(),
     };
+  }
+
+  @Get('favicon.ico')
+  favicon(): void {
+    // No content - el navegador cachea esto
   }
 }
