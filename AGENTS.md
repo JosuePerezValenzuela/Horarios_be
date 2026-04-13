@@ -157,6 +157,32 @@ src/
 | **Value Objects**              | Objetos inmutables con validación                    |
 | **Service Layer**              | Lógica de negocio en services                        |
 
+### Tokens de Inyección (Custom Providers)
+
+Los tokens de inyección se definen **UNA sola vez** en el dominio y se re-exportan desde el service:
+
+```typescript
+// domain/tokens.ts
+export const ACADEMIC_PERIOD_REPOSITORY = 'ACADEMIC_PERIOD_REPOSITORY';
+
+// domain/services/academic-period.service.ts
+import { ACADEMIC_PERIOD_REPOSITORY } from '@/modules/academic-period/domain/tokens';
+export { ACADEMIC_PERIOD_REPOSITORY }; // Re-export para acceso público
+
+// infrastructure/module/academic-period.module.ts
+import {
+  AcademicPeriodService,
+  ACADEMIC_PERIOD_REPOSITORY,
+} from '.../domain/services/academic-period.service';
+```
+
+**Por qué no usar strings directamente?**
+
+- Errores de typo en runtime son difíciles de debuguear
+- Refactoring seguro (rename en un lugar actualiza todos)
+- Autocompletado en IDE
+- Tipo-safe en TypeScript
+
 ---
 
 ### TDD
@@ -183,6 +209,7 @@ pnpm test:cov # Coverage
 
 ### ESLint Rules Activas
 
+- `@typescript-eslint/no-explicit-any` → **error**
 - `@typescript-eslint/no-floating-promises` → **error**
 - `@typescript-eslint/no-unused-vars` → **error** (excepto `_`)
 - `prefer-const` → **error**
@@ -195,6 +222,3 @@ pnpm test:cov # Coverage
 El proyecto usa `strict: true`. Se espera código type-safe.
 
 ---
-
-_Última actualización: 2026-04-09_
-_Proyecto: horarios_be (NestJS + PostgreSQL)_

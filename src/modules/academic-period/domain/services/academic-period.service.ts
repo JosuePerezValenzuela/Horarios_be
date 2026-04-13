@@ -1,6 +1,10 @@
-import { Injectable, BadRequestException, ConflictException } from '@nestjs/common';
-import { DataSource, Repository } from 'typeorm';
+import { Injectable, BadRequestException, ConflictException, Inject } from '@nestjs/common';
+import type { IAcademicPeriodRepositoryInterface } from '@/modules/academic-period/domain/interfaces/academic-period.repository.interface';
 import { AcademicPeriod } from '@/modules/academic-period/domain/entities/academic-period.entity';
+import { ACADEMIC_PERIOD_REPOSITORY } from '@/modules/academic-period/domain/tokens';
+
+// Reexport para acceso desde módulo
+export { ACADEMIC_PERIOD_REPOSITORY };
 
 export interface CreateAcademicPeriodDtoInterface {
   faculty_id: number;
@@ -13,11 +17,10 @@ export interface CreateAcademicPeriodDtoInterface {
 
 @Injectable()
 export class AcademicPeriodService {
-  private readonly repository: Repository<AcademicPeriod>;
-
-  constructor(private readonly dataSource: DataSource) {
-    this.repository = this.dataSource.getRepository(AcademicPeriod);
-  }
+  constructor(
+    @Inject(ACADEMIC_PERIOD_REPOSITORY)
+    private readonly academicPeriodRepository: IAcademicPeriodRepositoryInterface,
+  ) {}
 
   async create(dto: CreateAcademicPeriodDtoInterface): Promise<AcademicPeriod> {
     const startDate = new Date(dto.start_date);
@@ -27,13 +30,11 @@ export class AcademicPeriodService {
       throw new BadRequestException('end_date must be greater than start_date');
     }
 
-    const existing = await this.repository.findOne({
-      where: {
-        facultyId: dto.faculty_id,
-        academicYear: dto.academic_year,
-        termNumber: dto.term_number,
-      },
-    });
+    const existing = await this.academicPeriodRepository.findByFacultyYearTerm(
+      dto.faculty_id,
+      dto.academic_year,
+      dto.term_number,
+    );
 
     if (existing) {
       throw new ConflictException(
@@ -41,12 +42,11 @@ export class AcademicPeriodService {
       );
     }
 
-    const overlapping = await this.repository
-      .createQueryBuilder('ap')
-      .where('ap.facultyId = :facultyId', { facultyId: dto.faculty_id })
-      .andWhere('ap.startDate <= :endDate', { endDate })
-      .andWhere('ap.endDate >= :startDate', { startDate })
-      .getMany();
+    const overlapping = await this.academicPeriodRepository.findByFacultyAndDateRange(
+      dto.faculty_id,
+      startDate,
+      endDate,
+    );
 
     if (overlapping.length > 0) {
       throw new ConflictException(
@@ -54,7 +54,7 @@ export class AcademicPeriodService {
       );
     }
 
-    const period = this.repository.create({
+    return this.academicPeriodRepository.create({
       startDate,
       endDate,
       facultyId: dto.faculty_id,
@@ -62,7 +62,5 @@ export class AcademicPeriodService {
       termNumber: dto.term_number,
       periodTypeId: dto.period_type_id,
     });
-
-    return this.repository.save(period);
   }
 }
