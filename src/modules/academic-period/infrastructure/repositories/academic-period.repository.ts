@@ -1,14 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource, Repository } from 'typeorm';
 import { AcademicPeriod } from '@/modules/academic-period/domain/entities/academic-period.entity';
+import { PeriodType } from '@/modules/academic-period/domain/entities/period-type.entity';
 import type { IAcademicPeriodRepositoryInterface } from '@/modules/academic-period/domain/interfaces/academic-period.repository.interface';
 
 @Injectable()
 export class AcademicPeriodRepository implements IAcademicPeriodRepositoryInterface {
   private readonly repository: Repository<AcademicPeriod>;
+  private readonly periodTypeRepository: Repository<PeriodType>;
 
   constructor(private readonly dataSource: DataSource) {
     this.repository = this.dataSource.getRepository(AcademicPeriod);
+    this.periodTypeRepository = this.dataSource.getRepository(PeriodType);
   }
 
   async findById(id: number): Promise<AcademicPeriod | null> {
@@ -46,5 +49,11 @@ export class AcademicPeriodRepository implements IAcademicPeriodRepositoryInterf
   async create(data: Partial<AcademicPeriod>): Promise<AcademicPeriod> {
     const period = this.repository.create(data);
     return this.repository.save(period);
+  }
+
+  async findPeriodTypeById(id: number): Promise<PeriodType | null> {
+    return this.periodTypeRepository.findOne({
+      where: { idPeriodType: id },
+    });
   }
 }

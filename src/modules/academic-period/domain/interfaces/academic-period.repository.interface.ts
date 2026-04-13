@@ -1,4 +1,5 @@
 import { AcademicPeriod } from '@/modules/academic-period/domain/entities/academic-period.entity';
+import { PeriodType } from '@/modules/academic-period/domain/entities/period-type.entity';
 
 export interface IAcademicPeriodRepositoryInterface {
   findById(id: number): Promise<AcademicPeriod | null>;
@@ -13,4 +14,5 @@ export interface IAcademicPeriodRepositoryInterface {
     termNumber: number,
   ): Promise<AcademicPeriod | null>;
   create(data: Partial<AcademicPeriod>): Promise<AcademicPeriod>;
+  findPeriodTypeById(id: number): Promise<PeriodType | null>;
 }

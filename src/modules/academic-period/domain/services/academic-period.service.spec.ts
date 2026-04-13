@@ -10,6 +10,7 @@ describe('AcademicPeriodService', () => {
     findByFacultyAndDateRange: jest.Mock;
     findByFacultyYearTerm: jest.Mock;
     create: jest.Mock;
+    findPeriodTypeById: jest.Mock;
   };
 
   beforeEach(() => {
@@ -18,6 +19,7 @@ describe('AcademicPeriodService', () => {
       findByFacultyAndDateRange: jest.fn(),
       findByFacultyYearTerm: jest.fn(),
       create: jest.fn(),
+      findPeriodTypeById: jest.fn(),
     };
 
     service = new AcademicPeriodService(
@@ -52,6 +54,7 @@ describe('AcademicPeriodService', () => {
 
       mockRepository.findByFacultyYearTerm = jest.fn().mockResolvedValue(null);
       mockRepository.findByFacultyAndDateRange = jest.fn().mockResolvedValue([]);
+      mockRepository.findPeriodTypeById = jest.fn().mockResolvedValue({ idPeriodType: 1 });
       mockRepository.create = jest.fn().mockResolvedValue(mockPeriod);
 
       const result = await service.create(validDto);
@@ -63,6 +66,7 @@ describe('AcademicPeriodService', () => {
         new Date('2026-03-01'),
         new Date('2026-07-31'),
       );
+      expect(mockRepository.findPeriodTypeById).toHaveBeenCalledWith(1);
       expect(mockRepository.create).toHaveBeenCalledWith({
         startDate: new Date('2026-03-01'),
         endDate: new Date('2026-07-31'),
@@ -82,7 +86,7 @@ describe('AcademicPeriodService', () => {
 
       await expect(service.create(invalidDto)).rejects.toThrow(BadRequestException);
       await expect(service.create(invalidDto)).rejects.toThrow(
-        'end_date must be greater than start_date',
+        'La fecha de inicio no puede ser igual o posterior a la fecha de fin',
       );
     });
 
@@ -106,7 +110,7 @@ describe('AcademicPeriodService', () => {
 
       await expect(service.create(validDto)).rejects.toThrow(ConflictException);
       await expect(service.create(validDto)).rejects.toThrow(
-        'Ya existe un período académico con la combinación (faculty_id, academic_year, term_number) especificada',
+        'Ya existe un período académico para esta gestión y término en la facultad',
       );
     });
 
@@ -125,6 +129,7 @@ describe('AcademicPeriodService', () => {
       jest.mocked(mockRepository.findByFacultyYearTerm).mockReset();
       jest.mocked(mockRepository.findByFacultyAndDateRange).mockReset();
       jest.mocked(mockRepository.create).mockReset();
+      jest.mocked(mockRepository.findPeriodTypeById).mockReset();
 
       jest.mocked(mockRepository.findByFacultyYearTerm).mockResolvedValue(null);
       jest.mocked(mockRepository.findByFacultyAndDateRange).mockResolvedValue([overlappingPeriod]);
@@ -135,24 +140,13 @@ describe('AcademicPeriodService', () => {
       );
     });
 
-    it('should throw ConflictException when dates overlap', async () => {
-      const overlappingPeriod: AcademicPeriod = {
-        idAcademicPeriod: 1,
-        startDate: new Date('2026-04-01'),
-        endDate: new Date('2026-06-01'),
-        facultyId: 1,
-        academicYear: 2025,
-        termNumber: 1,
-        periodTypeId: 1,
-      } as AcademicPeriod;
+    it('should throw BadRequestException when period_type_id is invalid', async () => {
+      jest.mocked(mockRepository.findByFacultyYearTerm).mockResolvedValue(null);
+      jest.mocked(mockRepository.findByFacultyAndDateRange).mockResolvedValue([]);
+      jest.mocked(mockRepository.findPeriodTypeById).mockResolvedValue(null);
 
-      mockRepository.findByFacultyYearTerm = jest.fn().mockResolvedValue(null);
-      mockRepository.findByFacultyAndDateRange = jest.fn().mockResolvedValue([overlappingPeriod]);
-
-      await expect(service.create(validDto)).rejects.toThrow(ConflictException);
-      await expect(service.create(validDto)).rejects.toThrow(
-        'El período académico se solapa con otro período existente de esta facultad',
-      );
+      await expect(service.create(validDto)).rejects.toThrow(BadRequestException);
+      await expect(service.create(validDto)).rejects.toThrow('El tipo de período no es válido');
     });
 
     it('should allow same term in different year', async () => {
@@ -163,6 +157,7 @@ describe('AcademicPeriodService', () => {
 
       jest.mocked(mockRepository.findByFacultyYearTerm).mockResolvedValueOnce(null);
       jest.mocked(mockRepository.findByFacultyAndDateRange).mockResolvedValueOnce([]);
+      jest.mocked(mockRepository.findPeriodTypeById).mockResolvedValueOnce({ idPeriodType: 1 });
 
       const mockCreated2027: AcademicPeriod = {
         idAcademicPeriod: 2,
@@ -189,6 +184,7 @@ describe('AcademicPeriodService', () => {
 
       jest.mocked(mockRepository.findByFacultyYearTerm).mockResolvedValueOnce(null);
       jest.mocked(mockRepository.findByFacultyAndDateRange).mockResolvedValueOnce([]);
+      jest.mocked(mockRepository.findPeriodTypeById).mockResolvedValueOnce({ idPeriodType: 1 });
 
       const mockCreated: AcademicPeriod = {
         idAcademicPeriod: 2,
