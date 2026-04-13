@@ -1,27 +1,10 @@
 import { DataSource } from 'typeorm';
-import { config } from 'dotenv';
+import { databaseConfig } from './config/database.config';
 
-config();
+// Usar la misma configuración que la app
+export const AppDataSource = new DataSource(databaseConfig);
 
-export const AppDataSource = new DataSource({
-  type: 'postgres',
-  host: process.env.POSTGRES_HOST || 'db',
-  port: parseInt(process.env.POSTGRES_PORT || '5432', 10),
-  username: process.env.POSTGRES_USER || 'horarios',
-  password: process.env.POSTGRES_PASSWORD || 'changeme',
-  database: process.env.POSTGRES_DB || 'horarios_be',
-  schema: 'horarios',
-  synchronize: false,
-  logging: process.env.NODE_ENV === 'development',
-  entities: ['src/modules/**/entities/*.entity.ts'],
-  migrations: ['src/database/migrations/*.ts'],
-  migrationsTableName: 'migrations',
-});
-
+// Inicializar para CLI (migrations, seeders)
 AppDataSource.initialize()
-  .then(() => {
-    console.log('Data Source initialized');
-  })
-  .catch(error => {
-    console.error('Error initializing Data Source', error);
-  });
+  .then(() => console.log('Data Source initialized'))
+  .catch(err => console.error('Error initializing Data Source', err));
