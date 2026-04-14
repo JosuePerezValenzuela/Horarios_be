@@ -1,7 +1,16 @@
 import { Injectable, BadRequestException, ConflictException, Inject } from '@nestjs/common';
-import type { IAcademicPeriodRepositoryInterface } from '@/modules/academic-period/domain/interfaces/academic-period.repository.interface';
+import type {
+  IAcademicPeriodRepositoryInterface,
+  QueryAcademicPeriodParamsInterface,
+} from '@/modules/academic-period/domain/interfaces/academic-period.repository.interface';
 import { AcademicPeriod } from '@/modules/academic-period/domain/entities/academic-period.entity';
 import { ACADEMIC_PERIOD_REPOSITORY } from '@/modules/academic-period/domain/tokens';
+import { QueryAcademicPeriodDto } from '@/modules/academic-period/application/dto/query-academic-period.dto';
+import {
+  PaginatedResponse,
+  AcademicPeriodResponse,
+  PaginationMetadata,
+} from '@/modules/academic-period/application/dto/pagination.dto';
 
 // Reexport para acceso desde módulo
 export { ACADEMIC_PERIOD_REPOSITORY };
@@ -75,5 +84,48 @@ export class AcademicPeriodService {
       termNumber: dto.term_number,
       periodTypeId: dto.period_type_id,
     });
+  }
+
+  async findAll(query: QueryAcademicPeriodDto): Promise<PaginatedResponse<AcademicPeriodResponse>> {
+    const params: QueryAcademicPeriodParamsInterface = {
+      page: query.page ?? 1,
+      limit: query.limit ?? 10,
+      facultyId: query.facultyId,
+      academicYear: query.academicYear,
+      periodTypeId: query.periodTypeId,
+      orderBy: query.orderBy ?? 'startDate',
+      orderDir: query.orderDir ?? 'DESC',
+    };
+
+    const result = await this.academicPeriodRepository.findAll(params);
+
+    const data: AcademicPeriodResponse[] = result.data.map(period => ({
+      idAcademicPeriod: period.idAcademicPeriod,
+      startDate: period.startDate,
+      endDate: period.endDate,
+      facultyId: period.facultyId,
+      classDuration: period.classDuration,
+      academicYear: period.academicYear,
+      termNumber: period.termNumber,
+      periodTypeId: period.periodTypeId,
+      periodType: {
+        id: period.periodType?.idPeriodType ?? period.periodTypeId,
+        description: period.periodType?.description ?? '',
+      },
+      createdAt: period.createdAt,
+      updatedAt: period.updatedAt,
+    }));
+
+    const totalPages = Math.ceil(result.total / params.limit);
+    const pagination: PaginationMetadata = {
+      page: params.page,
+      limit: params.limit,
+      total: result.total,
+      totalPages,
+      hasNextPage: params.page < totalPages,
+      hasPreviousPage: params.page > 1,
+    };
+
+    return { data, pagination };
   }
 }
