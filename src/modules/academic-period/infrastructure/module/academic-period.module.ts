@@ -7,6 +7,7 @@ import {
   ACADEMIC_PERIOD_REPOSITORY,
 } from '@/modules/academic-period/domain/services/academic-period.service';
 import { CreateAcademicPeriodUseCase } from '@/modules/academic-period/application/use-cases/create-academic-period.use-case';
+import { GetAcademicPeriodUseCase } from '@/modules/academic-period/application/use-cases/get-academic-period.use-case';
 import { AcademicPeriod } from '@/modules/academic-period/domain/entities/academic-period.entity';
 import { PeriodType } from '@/modules/academic-period/domain/entities/period-type.entity';
 
@@ -21,6 +22,7 @@ import { PeriodType } from '@/modules/academic-period/domain/entities/period-typ
     },
     AcademicPeriodService,
     CreateAcademicPeriodUseCase,
+    GetAcademicPeriodUseCase,
   ],
   exports: [AcademicPeriodService, AcademicPeriodRepository],
 })
