@@ -34,6 +34,7 @@ export class AcademicPeriodController {
       startDate: '2026-03-01T00:00:00.000Z',
       endDate: '2026-07-31T00:00:00.000Z',
       facultyId: 1,
+      classDuration: 45,
       academicYear: 2026,
       termNumber: 1,
       periodTypeId: 1,
@@ -71,7 +72,7 @@ export class AcademicPeriodController {
     type: ErrorResponse,
     examples: {
       'Solapamiento de fechas': {
-        summary: 'Las fechas se superponen con otro período de la misma facultad',
+        summary: 'Las fechas se superponen con otro período de la misma Facultad',
         value: {
           statusCode: 409,
           timestamp: '2026-04-13T12:00:00.000Z',

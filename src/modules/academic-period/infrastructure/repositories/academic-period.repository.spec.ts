@@ -11,6 +11,8 @@ describe('AcademicPeriodRepository', () => {
     findOne: jest.Mock;
     find: jest.Mock;
     save: jest.Mock;
+    create: jest.Mock;
+    createQueryBuilder: jest.Mock;
   };
 
   beforeEach(() => {
@@ -40,6 +42,7 @@ describe('AcademicPeriodRepository', () => {
         startDate: new Date('2026-03-01'),
         endDate: new Date('2026-07-31'),
         facultyId: 1,
+        classDuration: 45,
         academicYear: 2026,
         termNumber: 1,
         periodTypeId: 1,
@@ -71,6 +74,7 @@ describe('AcademicPeriodRepository', () => {
         startDate: new Date('2026-03-01'),
         endDate: new Date('2026-07-31'),
         facultyId: 1,
+        classDuration: 45,
         academicYear: 2026,
         termNumber: 1,
         periodTypeId: 1,
@@ -106,6 +110,7 @@ describe('AcademicPeriodRepository', () => {
           startDate: new Date('2026-01-01'),
           endDate: new Date('2026-02-28'),
           facultyId: 1,
+          classDuration: 45,
           academicYear: 2026,
           termNumber: 1,
           periodTypeId: 1,
@@ -148,6 +153,7 @@ describe('AcademicPeriodRepository', () => {
         startDate: new Date('2026-03-01'),
         endDate: new Date('2026-07-31'),
         facultyId: 1,
+        classDuration: 45,
         academicYear: 2026,
         termNumber: 1,
         periodTypeId: 1,

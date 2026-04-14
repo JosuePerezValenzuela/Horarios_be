@@ -7,6 +7,7 @@ import { BadRequestException, ConflictException } from '@nestjs/common';
 // Mock DTO - avoid importing class-validator decorators
 const createDto = {
   faculty_id: 1,
+  class_duration: 45,
   academic_year: 2026,
   term_number: 1,
   period_type_id: 1,
@@ -48,6 +49,7 @@ describe('AcademicPeriodController', () => {
       startDate: new Date('2026-03-01'),
       endDate: new Date('2026-07-31'),
       facultyId: 1,
+      classDuration: 45,
       academicYear: 2026,
       termNumber: 1,
       periodTypeId: 1,
