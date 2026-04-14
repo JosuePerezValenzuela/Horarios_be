@@ -1,5 +1,7 @@
 # AGENTS.md - Guía para agentes en horarios_be
 
+Seguir PRINCIPIOS SOLID
+
 ## ⚠️ IMPORTANTE: Ejecutar comandos en Docker
 
 Todos los comandos deben ejecutarse dentro del contenedor Docker. NO ejecutar directamente en la máquina local.
