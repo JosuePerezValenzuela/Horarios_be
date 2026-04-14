@@ -14,10 +14,9 @@ export class CreateAcademicPeriodDto {
   @IsNotEmpty()
   class_duration!: number;
 
-  @ApiProperty({ example: 2024, description: 'Año académico', minimum: 2000, maximum: 2100 })
+  @ApiProperty({ example: 2024, description: 'Año académico', minimum: 2000 })
   @IsInt()
   @Min(2000)
-  @Max(2100)
   @IsNotEmpty()
   academic_year!: number;
 

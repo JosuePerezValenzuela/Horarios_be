@@ -24,7 +24,7 @@ services:
 
     # Puerto expuesto para conexiones externas
     ports:
-      - '${POSTGRES_PORT:-5433}:5432'
+      - '5433:5432'
 
     # Volúmenes: datos persistidos y scripts de inicialización
     volumes:
