@@ -8,6 +8,7 @@ export { ACADEMIC_PERIOD_REPOSITORY };
 
 export interface CreateAcademicPeriodDtoInterface {
   faculty_id: number;
+  class_duration: number;
   academic_year: number;
   term_number: number;
   period_type_id: number;
@@ -69,6 +70,7 @@ export class AcademicPeriodService {
       startDate,
       endDate,
       facultyId: dto.faculty_id,
+      classDuration: dto.class_duration,
       academicYear: dto.academic_year,
       termNumber: dto.term_number,
       periodTypeId: dto.period_type_id,

@@ -8,6 +8,12 @@ export class CreateAcademicPeriodDto {
   @IsNotEmpty()
   faculty_id!: number;
 
+  @ApiProperty({ example: 45, description: 'Duración de cada clase en minutos', minimum: 1 })
+  @IsInt()
+  @Min(1)
+  @IsNotEmpty()
+  class_duration!: number;
+
   @ApiProperty({ example: 2024, description: 'Año académico', minimum: 2000, maximum: 2100 })
   @IsInt()
   @Min(2000)

@@ -12,6 +12,7 @@ export class CreateAcademicPeriodUseCase {
     // Solo transformamos si es necesario (en este caso ya coincide con la interfaz del servicio)
     const serviceDto = {
       faculty_id: dto.faculty_id,
+      class_duration: dto.class_duration,
       academic_year: dto.academic_year,
       term_number: dto.term_number,
       period_type_id: dto.period_type_id,
