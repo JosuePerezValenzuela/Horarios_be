@@ -1,7 +1,12 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { AcademicPeriodService } from './academic-period.service';
-import type { IAcademicPeriodRepositoryInterface } from '../interfaces/academic-period.repository.interface';
+import type {
+  IAcademicPeriodRepositoryInterface,
+  PaginatedResultInterface,
+} from '../interfaces/academic-period.repository.interface';
 import { AcademicPeriod } from '../entities/academic-period.entity';
+import { PeriodType } from '../entities/period-type.entity';
+import { QueryAcademicPeriodDto } from '../../application/dto/query-academic-period.dto';
 
 describe('AcademicPeriodService', () => {
   let service: AcademicPeriodService;
@@ -11,6 +16,7 @@ describe('AcademicPeriodService', () => {
     findByFacultyYearTerm: jest.Mock;
     create: jest.Mock;
     findPeriodTypeById: jest.Mock;
+    findAll: jest.Mock;
   };
 
   beforeEach(() => {
@@ -20,6 +26,7 @@ describe('AcademicPeriodService', () => {
       findByFacultyYearTerm: jest.fn(),
       create: jest.fn(),
       findPeriodTypeById: jest.fn(),
+      findAll: jest.fn(),
     };
 
     service = new AcademicPeriodService(
@@ -37,6 +44,7 @@ describe('AcademicPeriodService', () => {
       academic_year: 2026,
       term_number: 1,
       period_type_id: 1,
+      class_duration: 45,
       start_date: '2026-03-01',
       end_date: '2026-07-31',
     };
@@ -47,6 +55,7 @@ describe('AcademicPeriodService', () => {
         startDate: new Date('2026-03-01'),
         endDate: new Date('2026-07-31'),
         facultyId: 1,
+        classDuration: 45,
         academicYear: 2026,
         termNumber: 1,
         periodTypeId: 1,
@@ -72,6 +81,7 @@ describe('AcademicPeriodService', () => {
         endDate: new Date('2026-07-31'),
         facultyId: 1,
         academicYear: 2026,
+        classDuration: 45,
         termNumber: 1,
         periodTypeId: 1,
       });
@@ -201,6 +211,233 @@ describe('AcademicPeriodService', () => {
       const result = await service.create(dtoForFaculty2);
 
       expect(result.facultyId).toBe(2);
+    });
+  });
+
+  describe('findAll', () => {
+    const mockPeriodType: PeriodType = {
+      idPeriodType: 1,
+      description: 'Cuatrimestre',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    } as PeriodType;
+
+    const mockAcademicPeriods: AcademicPeriod[] = [
+      {
+        idAcademicPeriod: 1,
+        startDate: new Date('2026-03-01'),
+        endDate: new Date('2026-07-31'),
+        facultyId: 1,
+        classDuration: 45,
+        academicYear: 2026,
+        termNumber: 1,
+        periodTypeId: 1,
+        periodType: mockPeriodType,
+        createdAt: new Date('2026-01-01'),
+        updatedAt: new Date('2026-01-01'),
+        isDeleted: false,
+        deletedAt: null,
+        deleteReason: null,
+      },
+      {
+        idAcademicPeriod: 2,
+        startDate: new Date('2026-08-01'),
+        endDate: new Date('2026-12-31'),
+        facultyId: 1,
+        classDuration: 45,
+        academicYear: 2026,
+        termNumber: 2,
+        periodTypeId: 1,
+        periodType: mockPeriodType,
+        createdAt: new Date('2026-01-01'),
+        updatedAt: new Date('2026-01-01'),
+        isDeleted: false,
+        deletedAt: null,
+        deleteReason: null,
+      },
+    ];
+
+    it('should return paginated results with correct metadata', async () => {
+      const paginatedResult: PaginatedResultInterface<AcademicPeriod> = {
+        data: mockAcademicPeriods,
+        total: 2,
+      };
+
+      mockRepository.findAll.mockResolvedValue(paginatedResult);
+
+      const query = new QueryAcademicPeriodDto();
+      query.page = 1;
+      query.limit = 10;
+
+      const result = await service.findAll(query);
+
+      expect(result.data).toHaveLength(2);
+      expect(result.pagination.page).toBe(1);
+      expect(result.pagination.limit).toBe(10);
+      expect(result.pagination.total).toBe(2);
+      expect(result.pagination.totalPages).toBe(1);
+      expect(result.pagination.hasNextPage).toBe(false);
+      expect(result.pagination.hasPreviousPage).toBe(false);
+    });
+
+    it('should transform periodType in response', async () => {
+      const paginatedResult: PaginatedResultInterface<AcademicPeriod> = {
+        data: [mockAcademicPeriods[0]],
+        total: 1,
+      };
+
+      mockRepository.findAll.mockResolvedValue(paginatedResult);
+
+      const query = new QueryAcademicPeriodDto();
+      query.page = 1;
+      query.limit = 10;
+
+      const result = await service.findAll(query);
+
+      expect(result.data[0].periodType).toEqual({
+        id: 1,
+        description: 'Cuatrimestre',
+      });
+    });
+
+    it('should calculate hasNextPage correctly', async () => {
+      const paginatedResult: PaginatedResultInterface<AcademicPeriod> = {
+        data: mockAcademicPeriods,
+        total: 25,
+      };
+
+      mockRepository.findAll.mockResolvedValue(paginatedResult);
+
+      const query = new QueryAcademicPeriodDto();
+      query.page = 2;
+      query.limit = 10;
+
+      const result = await service.findAll(query);
+
+      expect(result.pagination.hasNextPage).toBe(true);
+      expect(result.pagination.hasPreviousPage).toBe(true);
+    });
+
+    it('should calculate hasPreviousPage as false for first page', async () => {
+      const paginatedResult: PaginatedResultInterface<AcademicPeriod> = {
+        data: mockAcademicPeriods,
+        total: 25,
+      };
+
+      mockRepository.findAll.mockResolvedValue(paginatedResult);
+
+      const query = new QueryAcademicPeriodDto();
+      query.page = 1;
+      query.limit = 10;
+
+      const result = await service.findAll(query);
+
+      expect(result.pagination.hasNextPage).toBe(true);
+      expect(result.pagination.hasPreviousPage).toBe(false);
+    });
+
+    it('should pass filters to repository', async () => {
+      const paginatedResult: PaginatedResultInterface<AcademicPeriod> = {
+        data: [mockAcademicPeriods[0]],
+        total: 1,
+      };
+
+      mockRepository.findAll.mockResolvedValue(paginatedResult);
+
+      const query = new QueryAcademicPeriodDto();
+      query.page = 1;
+      query.limit = 10;
+      query.facultyId = 1;
+      query.academicYear = 2026;
+      query.periodTypeId = 1;
+
+      await service.findAll(query);
+
+      expect(mockRepository.findAll).toHaveBeenCalledWith({
+        page: 1,
+        limit: 10,
+        facultyId: 1,
+        academicYear: 2026,
+        periodTypeId: 1,
+        orderBy: 'startDate',
+        orderDir: 'DESC',
+      });
+    });
+
+    it('should use default orderBy and orderDir when not provided', async () => {
+      const paginatedResult: PaginatedResultInterface<AcademicPeriod> = {
+        data: [],
+        total: 0,
+      };
+
+      mockRepository.findAll.mockResolvedValue(paginatedResult);
+
+      const query = new QueryAcademicPeriodDto();
+
+      await service.findAll(query);
+
+      expect(mockRepository.findAll).toHaveBeenCalledWith(
+        expect.objectContaining({
+          orderBy: 'startDate',
+          orderDir: 'DESC',
+        }),
+      );
+    });
+
+    it('should handle empty results', async () => {
+      const paginatedResult: PaginatedResultInterface<AcademicPeriod> = {
+        data: [],
+        total: 0,
+      };
+
+      mockRepository.findAll.mockResolvedValue(paginatedResult);
+
+      const query = new QueryAcademicPeriodDto();
+      query.page = 1;
+      query.limit = 10;
+
+      const result = await service.findAll(query);
+
+      expect(result.data).toHaveLength(0);
+      expect(result.pagination.total).toBe(0);
+      expect(result.pagination.totalPages).toBe(0);
+    });
+
+    it('should use periodTypeId when periodType relation is null', async () => {
+      const periodWithoutRelation: AcademicPeriod = {
+        idAcademicPeriod: 1,
+        startDate: new Date('2026-03-01'),
+        endDate: new Date('2026-07-31'),
+        facultyId: 1,
+        classDuration: 45,
+        academicYear: 2026,
+        termNumber: 1,
+        periodTypeId: 2,
+        periodType: null,
+        createdAt: new Date('2026-01-01'),
+        updatedAt: new Date('2026-01-01'),
+        isDeleted: false,
+        deletedAt: null,
+        deleteReason: null,
+      } as AcademicPeriod;
+
+      const paginatedResult: PaginatedResultInterface<AcademicPeriod> = {
+        data: [periodWithoutRelation],
+        total: 1,
+      };
+
+      mockRepository.findAll.mockResolvedValue(paginatedResult);
+
+      const query = new QueryAcademicPeriodDto();
+      query.page = 1;
+      query.limit = 10;
+
+      const result = await service.findAll(query);
+
+      expect(result.data[0].periodType).toEqual({
+        id: 2,
+        description: '',
+      });
     });
   });
 });

@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { AcademicPeriodController } from './academic-period.controller';
 import { CreateAcademicPeriodUseCase } from '@/modules/academic-period/application/use-cases/create-academic-period.use-case';
+import { GetAcademicPeriodUseCase } from '@/modules/academic-period/application/use-cases/get-academic-period.use-case';
 import { AcademicPeriod } from '@/modules/academic-period/domain/entities/academic-period.entity';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
@@ -17,12 +18,18 @@ const createDto = {
 
 describe('AcademicPeriodController', () => {
   let controller: AcademicPeriodController;
-  let mockUseCase: {
+  let mockCreateUseCase: {
+    execute: jest.Mock;
+  };
+  let mockGetUseCase: {
     execute: jest.Mock;
   };
 
   beforeEach(async () => {
-    mockUseCase = {
+    mockCreateUseCase = {
+      execute: jest.fn(),
+    };
+    mockGetUseCase = {
       execute: jest.fn(),
     };
 
@@ -31,7 +38,11 @@ describe('AcademicPeriodController', () => {
       providers: [
         {
           provide: CreateAcademicPeriodUseCase,
-          useValue: mockUseCase,
+          useValue: mockCreateUseCase,
+        },
+        {
+          provide: GetAcademicPeriodUseCase,
+          useValue: mockGetUseCase,
         },
       ],
     }).compile();
@@ -56,16 +67,16 @@ describe('AcademicPeriodController', () => {
     } as AcademicPeriod;
 
     it('should create academic period successfully', async () => {
-      mockUseCase.execute.mockResolvedValue(mockCreatedPeriod);
+      mockCreateUseCase.execute.mockResolvedValue(mockCreatedPeriod);
 
       const result = await controller.create(createDto);
 
       expect(result).toEqual(mockCreatedPeriod);
-      expect(mockUseCase.execute).toHaveBeenCalledWith(createDto);
+      expect(mockCreateUseCase.execute).toHaveBeenCalledWith(createDto);
     });
 
     it('should throw BadRequestException for invalid dates', async () => {
-      mockUseCase.execute.mockRejectedValue(
+      mockCreateUseCase.execute.mockRejectedValue(
         new BadRequestException('end_date must be greater than start_date'),
       );
 
@@ -79,7 +90,7 @@ describe('AcademicPeriodController', () => {
     });
 
     it('should throw ConflictException for duplicate period', async () => {
-      mockUseCase.execute.mockRejectedValue(
+      mockCreateUseCase.execute.mockRejectedValue(
         new ConflictException('Ya existe un período académico con la combinación especificada'),
       );
 
@@ -87,7 +98,7 @@ describe('AcademicPeriodController', () => {
     });
 
     it('should throw ConflictException for overlapping periods', async () => {
-      mockUseCase.execute.mockRejectedValue(
+      mockCreateUseCase.execute.mockRejectedValue(
         new ConflictException('El período académico se solapa con otro período'),
       );
 
